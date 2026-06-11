@@ -46,9 +46,13 @@ html, body {
   border-radius: 8px;
 }
 
-#hp-text, #score-text, #progress-text {
+#hp-text, #shield-text, #score-text, #progress-text {
   font-size: 14px;
   white-space: nowrap;
+}
+
+#shield-text {
+  color: #5dade2;
 }
 
 #score-text { margin-left: auto; }
@@ -170,3 +174,39 @@ html, body {
 
 #start-btn:hover { transform: scale(1.05); }
 #start-btn:active { transform: scale(0.98); }
+
+#shield-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 2px solid #5dade2;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1a3a5c, #0f2b4a);
+  color: #5dade2;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+#shield-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2a5a8c, #1a4a6a);
+  border-color: #7cc3f0;
+  color: #7cc3f0;
+  transform: translateY(-1px);
+}
+
+#shield-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+#shield-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+#shield-btn.active {
+  background: linear-gradient(135deg, #2980b9, #1a5276);
+  border-color: #85c1e9;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(93, 173, 226, 0.6);
+}

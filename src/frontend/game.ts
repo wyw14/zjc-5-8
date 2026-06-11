@@ -11,6 +11,8 @@ const questionText = document.getElementById('question-text')!;
 const optionBtns = document.querySelectorAll('.option-btn') as NodeListOf<HTMLButtonElement>;
 const hpBar = document.getElementById('hp-bar')!;
 const hpText = document.getElementById('hp-text')!;
+const shieldText = document.getElementById('shield-text')!;
+const shieldBtn = document.getElementById('shield-btn') as HTMLButtonElement;
 const scoreText = document.getElementById('score-text')!;
 const progressText = document.getElementById('progress-text')!;
 const overlay = document.getElementById('overlay')!;
@@ -19,11 +21,14 @@ const overlayMsg = document.getElementById('overlay-msg')!;
 const startBtn = document.getElementById('start-btn')!;
 
 const MAX_HP = 5;
+const DEFAULT_SHIELDS = 1;
 let hp = MAX_HP;
 let score = 0;
 let currentIndex = 0;
 let questions: Question[] = [];
 let isLocked = false;
+let shields = DEFAULT_SHIELDS;
+let shieldActive = false;
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; color: string; size: number; }
 let particles: Particle[] = [];
@@ -320,8 +325,22 @@ function updateHUD() {
   const pct = (hp / MAX_HP) * 100;
   hpBar.style.width = pct + '%';
   hpText.textContent = `❤️ ${hp} / ${MAX_HP}`;
+  shieldText.textContent = `🛡️ ${shields}`;
   scoreText.textContent = `🏆 ${score}`;
   progressText.textContent = `${currentIndex} / ${questions.length}`;
+
+  if (shieldActive) {
+    shieldBtn.classList.add('active');
+    shieldBtn.textContent = '🛡️ 护盾已激活';
+  } else {
+    shieldBtn.classList.remove('active');
+    shieldBtn.textContent = '🛡️ 使用护盾';
+  }
+}
+
+function updateShieldBtn() {
+  const canUse = !shieldActive && shields > 0 && !isLocked && questions.length > 0 && currentIndex < questions.length;
+  shieldBtn.disabled = !canUse;
 }
 
 function showQuestion() {
@@ -347,6 +366,9 @@ function showQuestion() {
   monster.hitFlash = 0;
 
   isLocked = false;
+  shieldActive = false;
+  updateHUD();
+  updateShieldBtn();
 }
 
 async function fetchQuestions(): Promise<Question[]> {
@@ -360,10 +382,13 @@ async function startGame() {
   hp = MAX_HP;
   score = 0;
   currentIndex = 0;
+  shields = DEFAULT_SHIELDS;
+  shieldActive = false;
   particles = [];
   damageFlash = 0;
   initPositions();
   updateHUD();
+  updateShieldBtn();
 
   try {
     questions = await fetchQuestions();
@@ -381,6 +406,8 @@ async function startGame() {
 
 function endGame() {
   overlay.classList.remove('hidden');
+  shieldBtn.disabled = true;
+  shieldActive = false;
   if (hp <= 0) {
     overlayTitle.textContent = '💀 勇士倒下了';
     overlayMsg.textContent = `最终得分：${score}  |  已答：${currentIndex} 题`;
@@ -394,6 +421,7 @@ function endGame() {
 function handleAnswer(idx: number) {
   if (isLocked || currentIndex >= questions.length) return;
   isLocked = true;
+  shieldBtn.disabled = true;
 
   const q = questions[currentIndex];
   const selected = q.options[idx];
@@ -422,15 +450,22 @@ function handleAnswer(idx: number) {
       spawnParticles(monster.x, monster.y - 10, 10, '#f5c542');
     }, 200);
   } else {
-    hp--;
-    damageFlash = 15;
-    spawnParticles(warrior.x, warrior.y - 20, 15, '#e74c3c');
-    if (hp <= 0) {
-      setTimeout(() => {
-        isLocked = true;
-        endGame();
-      }, 800);
-      return;
+    if (shieldActive) {
+      shieldActive = false;
+      shields--;
+      spawnParticles(warrior.x, warrior.y - 20, 20, '#5dade2');
+      spawnParticles(warrior.x, warrior.y - 20, 10, '#85c1e9');
+    } else {
+      hp--;
+      damageFlash = 15;
+      spawnParticles(warrior.x, warrior.y - 20, 15, '#e74c3c');
+      if (hp <= 0) {
+        setTimeout(() => {
+          isLocked = true;
+          endGame();
+        }, 800);
+        return;
+      }
     }
   }
 
@@ -442,9 +477,18 @@ function handleAnswer(idx: number) {
   }, correct ? 800 : 1000);
 }
 
+function useShield() {
+  if (shieldActive || shields <= 0 || isLocked || questions.length === 0 || currentIndex >= questions.length) return;
+  shieldActive = true;
+  updateHUD();
+  updateShieldBtn();
+}
+
 optionBtns.forEach((btn, i) => {
   btn.addEventListener('click', () => handleAnswer(i));
 });
+
+shieldBtn.addEventListener('click', useShield);
 
 startBtn.addEventListener('click', startGame);
 
