@@ -1,1 +1,0 @@
-{"version":3,"file":"questions.d.ts","sourceRoot":"","sources":["../src/questions.ts"],"names":[],"mappings":"AAAA,UAAU,QAAQ;IAChB,EAAE,EAAE,MAAM,CAAC;IACX,UAAU,EAAE,MAAM,CAAC;IACnB,aAAa,EAAE,MAAM,CAAC;IACtB,OAAO,EAAE,MAAM,EAAE,CAAC;CACnB;AA2CD,wBAAgB,iBAAiB,CAAC,KAAK,GAAE,MAAW,GAAG,QAAQ,EAAE,CAMhE;AAED,YAAY,EAAE,QAAQ,EAAE,CAAC"}
